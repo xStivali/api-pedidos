@@ -8,12 +8,18 @@ API REST para gerenciamento de pedidos desenvolvida com Node.js, Express e MySQL
 - Node.js instalado (versão 16 ou superior)
 - MySQL rodando com o schema `pedidosApi` criado
 
-### 1. Instalar as dependências
+### 1. Clonar o repositório
+```bash
+git clone https://github.com/xStivali/api-pedidos.git
+cd api-pedidos
+```
+
+### 2. Instalar as dependências
 ```bash
 npm install
 ```
 
-### 2. Configurar as variáveis de ambiente
+### 3. Configurar as variáveis de ambiente
 Copie o arquivo `.env.example` e renomeie para `.env`:
 ```bash
 cp .env.example .env
@@ -28,13 +34,27 @@ DB_PASSWORD=sua_senha_aqui
 DB_NAME=pedidosApi
 ```
 
-### 3. Iniciar o servidor
-```bash
-# Modo produção
-npm start
+### 4. Criar as tabelas no banco de dados
+```sql
+CREATE TABLE pedidosApi.Order (
+  orderId VARCHAR(50) PRIMARY KEY,
+  value DECIMAL(10,2) NOT NULL,
+  creationDate DATETIME NOT NULL
+);
 
-# Modo desenvolvimento (reinicia ao salvar arquivos)
-npm run dev
+CREATE TABLE pedidosApi.Items (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  orderId VARCHAR(50) NOT NULL,
+  productId INT NOT NULL,
+  quantity INT NOT NULL,
+  price DECIMAL(10,2) NOT NULL,
+  FOREIGN KEY (orderId) REFERENCES pedidosApi.Order(orderId)
+);
+```
+
+### 5. Iniciar o servidor
+```bash
+npm start
 ```
 
 ---
@@ -42,25 +62,22 @@ npm run dev
 ## 📁 Estrutura do Projeto
 
 ```
-pedidos-api/
-├── src/
-│   ├── config/
-│   │   └── database.js        # Configuração do pool MySQL
-│   ├── controllers/
-│   │   └── orderController.js # Recebe requisições e retorna respostas
-│   ├── middlewares/
-│   │   └── validateOrder.js   # Validação dos dados de entrada
-│   ├── routes/
-│   │   └── orderRoutes.js     # Define as URLs e métodos HTTP
-│   ├── services/
-│   │   └── orderService.js    # Lógica de negócio e queries SQL
-│   ├── utils/
-│   │   └── orderMapper.js     # Transforma dados (request ↔ banco)
-│   ├── app.js                 # Configuração do Express
-│   └── server.js              # Ponto de entrada
-├── .env.example
+api-pedidos/
+├── config/
+│   └── database.js          # Configuração do pool de conexões MySQL
+├── modules/
+│   ├── orderController.js   # Recebe requisições e retorna respostas HTTP
+│   ├── orderMapper.js       # Transforma dados (request ↔ banco de dados)
+│   ├── orderRoutes.js       # Define as URLs e métodos HTTP
+│   ├── orderService.js      # Lógica de negócio e queries SQL
+│   └── validateOrder.js     # Validação dos dados de entrada
+├── .env.example             # Modelo de variáveis de ambiente
 ├── .gitignore
-└── package.json
+├── app.js                   # Configuração do Express e rotas
+├── package.json
+├── pedidos-api.postman_collection.json  # Documentação para importar no Postman
+├── README.md
+└── server.js                # Ponto de entrada da aplicação
 ```
 
 ---
@@ -109,14 +126,6 @@ pedidos-api/
 curl http://localhost:3000/order/v10089015vdb-01
 ```
 
-**Resposta (200):**
-```json
-{
-  "success": true,
-  "data": { "orderId": "...", "value": 10000, ... }
-}
-```
-
 ---
 
 ### 📋 Listar Todos os Pedidos
@@ -124,15 +133,6 @@ curl http://localhost:3000/order/v10089015vdb-01
 
 ```bash
 curl http://localhost:3000/order/list
-```
-
-**Resposta (200):**
-```json
-{
-  "success": true,
-  "total": 2,
-  "data": [...]
-}
 ```
 
 ---
@@ -151,26 +151,29 @@ Mesmo body da criação. Atualiza o pedido e substitui todos os itens.
 curl -X DELETE http://localhost:3000/order/v10089015vdb-01
 ```
 
-**Resposta (200):**
-```json
-{
-  "success": true,
-  "message": "Pedido \"v10089015vdb-01\" deletado com sucesso"
-}
-```
-
 ---
 
 ## 📊 Mapeamento de Campos
 
-| Request (entrada)  | Banco de Dados (saída) |
-|--------------------|------------------------|
-| numeroPedido       | orderId                |
-| valorTotal         | value                  |
-| dataCriacao        | creationDate           |
-| items[].idItem     | items[].productId      |
-| items[].quantidadeItem | items[].quantity   |
-| items[].valorItem  | items[].price          |
+| Request (entrada)      | Banco de Dados (saída) |
+|------------------------|------------------------|
+| numeroPedido           | orderId                |
+| valorTotal             | value                  |
+| dataCriacao            | creationDate           |
+| items[].idItem         | items[].productId      |
+| items[].quantidadeItem | items[].quantity       |
+| items[].valorItem      | items[].price          |
+
+---
+
+## 📬 Documentação (Postman)
+
+Importe o arquivo `pedidos-api.postman_collection.json` no Postman para testar todos os endpoints com exemplos prontos.
+
+1. Abra o Postman
+2. Clique em **Import**
+3. Selecione o arquivo `pedidos-api.postman_collection.json`
+4. Todos os endpoints estarão disponíveis para teste
 
 ---
 
