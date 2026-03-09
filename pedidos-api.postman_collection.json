@@ -1,0 +1,222 @@
+{
+  "info": {
+    "name": "Pedidos API",
+    "description": "API REST para gerenciamento de pedidos desenvolvida com Node.js, Express e MySQL.\n\n## Como usar\n1. Importe este arquivo no Postman\n2. Certifique-se que o servidor está rodando em http://localhost:3000\n3. Execute os requests na ordem sugerida: Criar → Buscar → Listar → Atualizar → Deletar\n\n## Mapeamento de campos\n| Request (entrada) | Banco de dados |\n|---|---|\n| numeroPedido | orderId |\n| valorTotal | value |\n| dataCriacao | creationDate |\n| items[].idItem | items[].productId |\n| items[].quantidadeItem | items[].quantity |\n| items[].valorItem | items[].price |",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "1. Criar Pedido",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"numeroPedido\": \"v10089015vdb-01\",\n  \"valorTotal\": 10000,\n  \"dataCriacao\": \"2023-07-19T12:24:11.5299601+00:00\",\n  \"items\": [\n    {\n      \"idItem\": \"2434\",\n      \"quantidadeItem\": 1,\n      \"valorItem\": 1000\n    },\n    {\n      \"idItem\": \"5678\",\n      \"quantidadeItem\": 2,\n      \"valorItem\": 4500\n    }\n  ]\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "http://localhost:3000/order",
+          "protocol": "http",
+          "host": ["localhost"],
+          "port": "3000",
+          "path": ["order"]
+        },
+        "description": "Cria um novo pedido no banco de dados.\n\nOs campos são transformados (mapeados) antes de salvar:\n- numeroPedido → orderId\n- valorTotal → value\n- dataCriacao → creationDate\n- items[].idItem → items[].productId\n- items[].quantidadeItem → items[].quantity\n- items[].valorItem → items[].price\n\n**Retorna 201** em caso de sucesso.\n**Retorna 400** se os dados forem inválidos.\n**Retorna 409** se o numeroPedido já existir."
+      },
+      "response": [
+        {
+          "name": "Sucesso - 201 Created",
+          "status": "Created",
+          "code": 201,
+          "header": [{ "key": "Content-Type", "value": "application/json" }],
+          "body": "{\n  \"success\": true,\n  \"message\": \"Pedido criado com sucesso\",\n  \"data\": {\n    \"orderId\": \"v10089015vdb-01\",\n    \"value\": 10000,\n    \"creationDate\": \"2023-07-19T12:24:11.529Z\",\n    \"items\": [\n      { \"productId\": 2434, \"quantity\": 1, \"price\": 1000 },\n      { \"productId\": 5678, \"quantity\": 2, \"price\": 4500 }\n    ]\n  }\n}"
+        },
+        {
+          "name": "Erro - 400 Dados Inválidos",
+          "status": "Bad Request",
+          "code": 400,
+          "header": [{ "key": "Content-Type", "value": "application/json" }],
+          "body": "{\n  \"success\": false,\n  \"message\": \"Dados inválidos na requisição\",\n  \"errors\": [\n    { \"field\": \"numeroPedido\", \"message\": \"O campo numeroPedido é obrigatório\" }\n  ]\n}"
+        },
+        {
+          "name": "Erro - 409 Pedido já existe",
+          "status": "Conflict",
+          "code": 409,
+          "header": [{ "key": "Content-Type", "value": "application/json" }],
+          "body": "{\n  \"success\": false,\n  \"message\": \"Já existe um pedido com o número: v10089015vdb-01\"\n}"
+        }
+      ]
+    },
+    {
+      "name": "2. Buscar Pedido por ID",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "http://localhost:3000/order/v10089015vdb-01",
+          "protocol": "http",
+          "host": ["localhost"],
+          "port": "3000",
+          "path": ["order", "v10089015vdb-01"]
+        },
+        "description": "Busca um pedido específico pelo ID passado como parâmetro na URL.\n\n**Retorna 200** com os dados do pedido se encontrado.\n**Retorna 404** se o pedido não existir."
+      },
+      "response": [
+        {
+          "name": "Sucesso - 200 OK",
+          "status": "OK",
+          "code": 200,
+          "header": [{ "key": "Content-Type", "value": "application/json" }],
+          "body": "{\n  \"success\": true,\n  \"data\": {\n    \"orderId\": \"v10089015vdb-01\",\n    \"value\": 10000,\n    \"creationDate\": \"2023-07-19T12:24:11.000Z\",\n    \"items\": [\n      { \"productId\": 2434, \"quantity\": 1, \"price\": 1000 },\n      { \"productId\": 5678, \"quantity\": 2, \"price\": 4500 }\n    ]\n  }\n}"
+        },
+        {
+          "name": "Erro - 404 Não Encontrado",
+          "status": "Not Found",
+          "code": 404,
+          "header": [{ "key": "Content-Type", "value": "application/json" }],
+          "body": "{\n  \"success\": false,\n  \"message\": \"Pedido com ID \\\"v10089015vdb-01\\\" não encontrado\"\n}"
+        }
+      ]
+    },
+    {
+      "name": "3. Listar Todos os Pedidos",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "http://localhost:3000/order/list",
+          "protocol": "http",
+          "host": ["localhost"],
+          "port": "3000",
+          "path": ["order", "list"]
+        },
+        "description": "Retorna todos os pedidos cadastrados no banco de dados, ordenados por data de criação (mais recente primeiro).\n\n**Retorna 200** com a lista de pedidos (pode ser um array vazio se não houver pedidos)."
+      },
+      "response": [
+        {
+          "name": "Sucesso - 200 OK",
+          "status": "OK",
+          "code": 200,
+          "header": [{ "key": "Content-Type", "value": "application/json" }],
+          "body": "{\n  \"success\": true,\n  \"total\": 2,\n  \"data\": [\n    {\n      \"orderId\": \"v10089015vdb-01\",\n      \"value\": 10000,\n      \"creationDate\": \"2023-07-19T12:24:11.000Z\",\n      \"items\": [\n        { \"productId\": 2434, \"quantity\": 1, \"price\": 1000 }\n      ]\n    },\n    {\n      \"orderId\": \"v10089015vdb-02\",\n      \"value\": 5000,\n      \"creationDate\": \"2023-07-18T10:00:00.000Z\",\n      \"items\": [\n        { \"productId\": 9999, \"quantity\": 3, \"price\": 1666 }\n      ]\n    }\n  ]\n}"
+        }
+      ]
+    },
+    {
+      "name": "4. Atualizar Pedido",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"numeroPedido\": \"v10089015vdb-01\",\n  \"valorTotal\": 15000,\n  \"dataCriacao\": \"2023-07-19T12:24:11.5299601+00:00\",\n  \"items\": [\n    {\n      \"idItem\": \"2434\",\n      \"quantidadeItem\": 3,\n      \"valorItem\": 5000\n    }\n  ]\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "http://localhost:3000/order/v10089015vdb-01",
+          "protocol": "http",
+          "host": ["localhost"],
+          "port": "3000",
+          "path": ["order", "v10089015vdb-01"]
+        },
+        "description": "Atualiza os dados de um pedido existente. O ID do pedido é passado como parâmetro na URL.\n\nOs itens antigos são substituídos pelos novos itens enviados no body.\n\n**Retorna 200** se atualizado com sucesso.\n**Retorna 400** se os dados forem inválidos.\n**Retorna 404** se o pedido não existir."
+      },
+      "response": [
+        {
+          "name": "Sucesso - 200 OK",
+          "status": "OK",
+          "code": 200,
+          "header": [{ "key": "Content-Type", "value": "application/json" }],
+          "body": "{\n  \"success\": true,\n  \"message\": \"Pedido atualizado com sucesso\",\n  \"data\": {\n    \"orderId\": \"v10089015vdb-01\",\n    \"value\": 15000,\n    \"creationDate\": \"2023-07-19T12:24:11.529Z\",\n    \"items\": [\n      { \"productId\": 2434, \"quantity\": 3, \"price\": 5000 }\n    ]\n  }\n}"
+        },
+        {
+          "name": "Erro - 404 Não Encontrado",
+          "status": "Not Found",
+          "code": 404,
+          "header": [{ "key": "Content-Type", "value": "application/json" }],
+          "body": "{\n  \"success\": false,\n  \"message\": \"Pedido com ID \\\"v10089015vdb-01\\\" não encontrado para atualização\"\n}"
+        }
+      ]
+    },
+    {
+      "name": "5. Deletar Pedido",
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": {
+          "raw": "http://localhost:3000/order/v10089015vdb-01",
+          "protocol": "http",
+          "host": ["localhost"],
+          "port": "3000",
+          "path": ["order", "v10089015vdb-01"]
+        },
+        "description": "Remove um pedido e todos os seus itens do banco de dados. O ID do pedido é passado como parâmetro na URL.\n\n**Retorna 200** se deletado com sucesso.\n**Retorna 404** se o pedido não existir."
+      },
+      "response": [
+        {
+          "name": "Sucesso - 200 OK",
+          "status": "OK",
+          "code": 200,
+          "header": [{ "key": "Content-Type", "value": "application/json" }],
+          "body": "{\n  \"success\": true,\n  \"message\": \"Pedido \\\"v10089015vdb-01\\\" deletado com sucesso\"\n}"
+        },
+        {
+          "name": "Erro - 404 Não Encontrado",
+          "status": "Not Found",
+          "code": 404,
+          "header": [{ "key": "Content-Type", "value": "application/json" }],
+          "body": "{\n  \"success\": false,\n  \"message\": \"Pedido com ID \\\"v10089015vdb-01\\\" não encontrado para exclusão\"\n}"
+        }
+      ]
+    },
+    {
+      "name": "6. Validação - Criar com dados inválidos",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"numeroPedido\": \"\",\n  \"valorTotal\": -100,\n  \"dataCriacao\": \"data-invalida\",\n  \"items\": []\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "http://localhost:3000/order",
+          "protocol": "http",
+          "host": ["localhost"],
+          "port": "3000",
+          "path": ["order"]
+        },
+        "description": "Exemplo de requisição com dados inválidos para demonstrar o middleware de validação.\n\nDeve retornar **400** com a lista de erros de validação."
+      },
+      "response": []
+    }
+  ]
+}
